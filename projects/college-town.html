@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>College-Town Home Sales: An Interactive Data Report · Jinglin (Lynn) Cao</title>
+  <meta name="description" content="An interactive web report on what homes sell for near university campuses.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">Jinglin (Lynn) Cao</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+          <li><a href="../about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="container">
+        <p class="back-link"><a href="../index.html#projects">&larr; All projects</a></p>
+        <p class="eyebrow">Course project · University of Illinois Urbana-Champaign · Fall 2026</p>
+        <h1>College-Town Home Sales: An Interactive Data Report</h1>
+        <p class="project-meta">Tools: HTML, CSS, JavaScript, Claude Code on the web · Data: College-town home sales dataset v1.0 (2026), University of Illinois–Deloitte Foundation Center for Business Emerging Technologies</p>
+      </div>
+    </section>
+
+    <article class="container prose project">
+<section class="project-section" id="what-this-is">
+<h2>What this is</h2>
+<p>An interactive web report on what homes sell for near university campuses. It answers ten questions: which college towns cost the most, where prices rose or fell, how fast homes sell, and how heavy property taxes are. Every answer is computed in the browser from the raw data when the page loads.</p>
+</section>
+<section class="project-section" id="what-i-did">
+<h2>What I did</h2>
+<ul>
+  <li>Directed a coding agent to turn a raw CSV into a public, interactive data report instead of a notebook.</li>
+  <li>Built an explorer with filters, headline numbers, a chart and a sortable city table, plus a map filter where marker size shows the number of valid-price sales.</li>
+  <li>Added a side-by-side comparison of any two campus areas or cities.</li>
+  <li>Found sale prices that could not be right, showed how much they distort the results (all rows vs. all rows except the largest sale vs. valid prices only), and limited the analysis to sales between $10,000 and $5,000,000.</li>
+  <li>Wrote a reflection on working with a coding agent instead of a notebook.</li>
+</ul>
+</section>
+<section class="project-section" id="try-it">
+<h2>Try it</h2>
+<div class="demo-frame">
+  <iframe src="https://lynn-cao0.github.io/College-Town-Home-Sales/" title="College-Town Home Sales: An Interactive Data Report" width="100%" height="700" style="border:0" loading="lazy"></iframe>
+</div>
+<p class="demo-link"><a href="https://lynn-cao0.github.io/College-Town-Home-Sales/" target="_blank" rel="noopener noreferrer">Open full site</a></p>
+</section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Jinglin (Lynn) Cao</span>
+      <a href="https://www.linkedin.com/in/jinglin-cao" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+</body>
+</html>
