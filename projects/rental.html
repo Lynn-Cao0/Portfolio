@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where to Buy a Short-Term Rental in Los Angeles: A ZIP-Code Return Analysis · Jinglin (Lynn) Cao</title>
+  <meta name="description" content="Which Los Angeles ZIP codes give the best return on a 2-bedroom short-term rental?">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">Jinglin (Lynn) Cao</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+          <li><a href="../about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="container">
+        <p class="back-link"><a href="../index.html#projects">&larr; All projects</a></p>
+        <p class="eyebrow">Course project · ECO3090, CUHK-Shenzhen · Spring 2025</p>
+        <h1>Where to Buy a Short-Term Rental in Los Angeles: A ZIP-Code Return Analysis</h1>
+        <p class="project-meta"><strong>Team project.</strong> My part: all of the code, in Python: data cleaning, the yield calculation, the charts and the LSTM model.</p>
+        <p class="project-meta">Tools: Python (pandas, matplotlib/seaborn, scikit-learn, PyTorch) · Data: AllTheRooms, Zillow</p>
+      </div>
+    </section>
+
+    <article class="container prose project">
+<section class="project-section" id="the-question">
+<h2>The question</h2>
+<p>Which Los Angeles ZIP codes give the best return on a 2-bedroom short-term rental?</p>
+</section>
+<section class="project-section" id="data">
+<h2>Data</h2>
+<ul>
+  <li><strong>AllTheRooms:</strong> daily average nightly rate from April 30, 2022 to October 17, 2024, plus average occupancy and annual revenue per listing for 15 LA ZIP codes. That is 7,695 ZIP-day observations.</li>
+  <li><strong>Zillow:</strong> average price per square foot in each ZIP code.</li>
+  <li><strong>Assumptions:</strong> 2-bedroom units; property tax at 1.25% (the midpoint of the 1–1.5% range); straight-line depreciation over 27.5 years.</li>
+</ul>
+</section>
+<section class="project-section" id="method">
+<h2>Method</h2>
+<ol>
+  <li>Estimated property value as price per sq ft × average listing size.</li>
+  <li>Calculated a yearly net yield: (occupancy × nightly rate × 365 − depreciation − property tax) ÷ property value.</li>
+  <li>Compared ZIP codes on property value against revenue, and tracked how yields changed from 2022 to 2024.</li>
+  <li>Tested whether an LSTM neural network could forecast yields.</li>
+</ol>
+</section>
+<section class="project-section" id="findings">
+<h2>Findings</h2>
+<ul>
+  <li><strong>90069 (West Hollywood) is the clear winner.</strong> It is the cheapest ZIP per square foot in the sample ($549) and has one of the highest nightly rates. Its estimated net yield was about 5–6% in every year from 2022 to 2024.</li>
+  <li><strong>The most expensive areas are not the best investments.</strong> Beverly Hills (90210) earns the most per listing ($44.1K a year), but at about $1.39M per property its net yield was only about 2% in 2023–24. Echo Park / Silver Lake (90026) has the highest price per square foot ($1,027) and one of the lowest yields, below zero in every year.</li>
+  <li><strong>Most ZIPs barely cover holding costs.</strong> Depreciation and property tax alone come to about 4.9% of property value a year. Using AllTheRooms' reported annual revenue per listing, which is more conservative than assuming the unit is booked all year, only 90069 clears that bar.</li>
+  <li><strong>Returns improved over the period.</strong> Net yields rose from 2022 to 2024 in 14 of the 15 ZIP codes.</li>
+</ul>
+<p class="callout"><strong>Recommendation:</strong> Start with 90069. Treat Beverly Hills as an asset-appreciation play, not a cash-flow investment. Before buying anywhere, check local short-term rental rules and real operating costs (cleaning, management and platform fees), which this model leaves out.</p>
+</section>
+<section class="project-section" id="forecasting-what-didn-t-work-and-why">
+<h2>Forecasting: what didn't work, and why</h2>
+<p>I trained a 2-layer LSTM (PyTorch, 128 hidden units, 7-step input window, 100 epochs, 80/20 time split) to predict next-period yield.</p>
+<ul>
+  <li><strong>It did not beat a simple average.</strong> Test RMSE was 2.59 percentage points and test R² was −0.28, which means it predicted worse than the mean. Test loss also started rising after about 55 epochs, a sign of overfitting.</li>
+  <li><strong>Diagnosis:</strong> the training windows were built from data sorted only by date, so each 7-step window mixed different ZIP codes instead of following one ZIP over time. On top of that, the target mostly reflects day-to-day noise in nightly rates.</li>
+  <li><strong>Next time:</strong> build one sequence per ZIP code, compare against a seasonal-naive baseline, and use a smaller model with early stopping.</li>
+</ul>
+</section>
+<section class="project-section" id="looking-back">
+<h2>Looking back</h2>
+<p>When I revisited this project for my portfolio, I found a unit error: occupancy went into the formula as a percentage (42) instead of a fraction (0.42). That inflated the original "ROI" figures by about 4.8 percentage points. The ranking of ZIP codes didn't change, so the original recommendation still holds. The yields shown here are recalculated with the fix.</p>
+</section>
+<section class="project-section" id="charts">
+<h2>Charts</h2>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/rental/net_yield_heatmap.png" target="_blank" rel="noopener" aria-label="Open full-size image: Estimated net yield by ZIP and year (recalculated)"><img src="../portfolio_project_assets/rental/net_yield_heatmap.png" alt="Estimated net yield by ZIP and year (recalculated)" width="1440" height="1520" loading="lazy"></a>
+  <figcaption>Estimated net yield by ZIP and year (recalculated)</figcaption>
+</figure>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/rental/value_vs_revenue.png" target="_blank" rel="noopener" aria-label="Open full-size image: Property value vs. annual revenue, with the break-even line"><img src="../portfolio_project_assets/rental/value_vs_revenue.png" alt="Property value vs. annual revenue, with the break-even line" width="1600" height="1080" loading="lazy"></a>
+  <figcaption>Property value vs. annual revenue, with the break-even line</figcaption>
+</figure>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/rental/original-cost-per-sqft-by-zip.png" target="_blank" rel="noopener" aria-label="Open full-size image: Price per square foot by ZIP (original analysis)"><img src="../portfolio_project_assets/rental/original-cost-per-sqft-by-zip.png" alt="Price per square foot by ZIP (original analysis)" width="1189" height="590" loading="lazy"></a>
+  <figcaption>Price per square foot by ZIP (original analysis)</figcaption>
+</figure>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/rental/original-lstm-loss-curve.png" target="_blank" rel="noopener" aria-label="Open full-size image: LSTM training and test loss (original analysis)"><img src="../portfolio_project_assets/rental/original-lstm-loss-curve.png" alt="LSTM training and test loss (original analysis)" width="863" height="470" loading="lazy"></a>
+  <figcaption>LSTM training and test loss (original analysis)</figcaption>
+</figure>
+</section>
+<section class="project-section" id="data-sources">
+<h2>Data sources</h2>
+<ul class="source-list">
+  <li><a href="https://www.alltherooms.com/resources/?tab=insights" target="_blank" rel="noopener noreferrer">AllTheRooms short-term rental analytics</a> <span class="source-host">alltherooms.com</span></li>
+  <li><a href="https://www.zillow.com" target="_blank" rel="noopener noreferrer">Zillow home value data</a> <span class="source-host">zillow.com</span></li>
+</ul>
+</section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Jinglin (Lynn) Cao</span>
+      <a href="https://www.linkedin.com/in/jinglin-cao" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+</body>
+</html>
