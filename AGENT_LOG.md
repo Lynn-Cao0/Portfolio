@@ -32,3 +32,13 @@ Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) th
 5. Rental project page
 6. Styling
 7. This log
+
+## 2026-12-14: Context Vocab project page
+
+- Pull request #1 had been merged, so the working branch was restarted from the latest `main`.
+- Moved `portfolio_project_assets 2/vocab/` to `portfolio_project_assets/vocab/` with `git mv` and removed the empty `portfolio_project_assets 2` folder.
+- Added `projects/vocab.html`, built from `portfolio_project_assets/vocab/project-page.md` with the text and numbers as written and no file names shown.
+- The "Try it" section embeds `demo.html` in an iframe (width 100%, height 640px, no border) with an "Open full screen" link that opens it in a new tab.
+- Added a Context Vocab card to the home grid, using `prototype-fill-the-blank.png` as the thumbnail.
+- Added small styles for the embedded demo to `css/style.css`. The other project pages and About page were not changed.
+- Checked in headless Chromium: no horizontal scrolling at 375px or 1280px, the demo loads and runs inside the frame, and there are no failed requests.
