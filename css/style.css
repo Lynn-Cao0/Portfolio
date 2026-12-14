@@ -630,3 +630,23 @@ figcaption {
     transform: none;
   }
 }
+
+/* Embedded demo */
+
+.project-section > .demo-frame {
+  max-width: 100%;
+}
+
+.demo-frame iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.demo-link {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
