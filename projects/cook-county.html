@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predicting Home Values for the Cook County Assessor · Jinglin (Lynn) Cao</title>
+  <meta name="description" content="A machine-learning model that estimates residential property values for the Cook County Assessor&#x27;s Office.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">Jinglin (Lynn) Cao</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+          <li><a href="../about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="container">
+        <p class="back-link"><a href="../index.html#projects">&larr; All projects</a></p>
+        <p class="eyebrow">Course project · FIN 550 Big Data Analytics, University of Illinois Urbana-Champaign · Fall 2026 · Individual project</p>
+        <h1>Predicting Home Values for the Cook County Assessor</h1>
+        <p class="project-meta">Tools: R (xgboost, ranger, glmnet, ggplot2) · Data: course-provided Cook County Assessor's Office property data (50,000 past sales; 10,000 homes to value)</p>
+      </div>
+    </section>
+
+    <article class="container prose project">
+<section class="project-section" id="what-this-is">
+<h2>What this is</h2>
+<p>A machine-learning model that estimates residential property values for the Cook County Assessor's Office. I compared four approaches against a simple linear baseline, chose gradient boosting, used it to value 10,000 homes, and wrote a one-page memo for a non-technical audience on how far the model can be trusted.</p>
+</section>
+<section class="project-section" id="what-i-did">
+<h2>What I did</h2>
+<ul>
+  <li><strong>Explored the data.</strong> Sale prices are strongly right-skewed. Most missing values are structural (for example, no garage means no garage details). Sales that were not at arm's length sell far below market.</li>
+  <li><strong>Prepared features.</strong> About 50 inputs per home: size, age, rooms, location, local economics, and the Assessor's certified building and land estimates. Missing categories became their own "NONE" level. The few missing numeric values were filled with the median and flagged.</li>
+  <li><strong>Handled location carefully.</strong> There are about 845 neighborhoods, so I encoded each one as its median log sale price, pulled toward the township median when a neighborhood has few sales. I computed this inside each training fold only, so the held-out data never leaked into training.</li>
+  <li><strong>Compared models fairly.</strong> I used the same 5-fold cross-validation for every model: intercept only, linear regression, LASSO, random forest and gradient boosting. I also tried boosting on log prices. It did not lower the error in dollars, so I kept the dollar model.</li>
+  <li><strong>Delivered predictions.</strong> I refit the chosen model on all 50,000 sales and valued 10,000 homes. Automated checks confirmed one value per home, no missing values, and no negative values.</li>
+</ul>
+</section>
+<section class="project-section" id="results">
+<h2>Results</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Model</th><th scope="col">Cross-validated error (RMSE)</th><th scope="col">vs. baseline</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Linear regression (baseline)</th><td>$186,616</td><td>(baseline)</td></tr>
+    <tr><th scope="row">LASSO</th><td>$123,200</td><td>−34%</td></tr>
+    <tr><th scope="row">Random forest</th><td>$112,231</td><td>−40%</td></tr>
+    <tr><th scope="row"><strong>Gradient boosting (chosen)</strong></th><td><strong>$108,957</strong></td><td><strong>−42%</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li>Root mean squared error weighs big misses on expensive homes heavily. For a typical home, the median error is $34,196 and the median percentage error is about 16%.</li>
+  <li>The most important input is the Assessor's own certified building estimate.</li>
+</ul>
+</section>
+<section class="project-section" id="limitations-and-recommendation">
+<h2>Limitations and recommendation</h2>
+<p>The model pulls values toward the middle:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col"></th><th scope="col">Average sale price</th><th scope="col">Model estimate</th><th scope="col">Baseline estimate</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Most expensive 10% of homes</th><td>$980,947</td><td>$917,064</td><td>$757,948</td></tr>
+    <tr><th scope="row">Cheapest 10% of homes</th><td>$33,136</td><td>$60,215</td><td>$107,910</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Because the model leans on the Office's existing estimates, its errors tend to follow theirs. <strong>My recommendation:</strong> use the model to check current estimates, not to replace field review. Send homes at the low and high ends of the price range to manual review first. Tax bills follow assessed values, so overvaluing cheap homes means their owners pay more than their fair share.</p>
+</section>
+<section class="project-section" id="figure">
+<h2>Figure</h2>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/cook-county/model-comparison.png" target="_blank" rel="noopener" aria-label="Open full-size image: Cross-validated error of the baseline and three models"><img src="../portfolio_project_assets/cook-county/model-comparison.png" alt="Cross-validated error of the baseline and three models" width="1467" height="825" loading="lazy"></a>
+  <figcaption>Cross-validated error of the baseline and three models</figcaption>
+</figure>
+</section>
+<section class="project-section" id="files">
+<h2>Files</h2>
+<p><a class="button" href="../portfolio_project_assets/cook-county/property_price_model.Rmd" download>R Markdown code</a></p>
+<p class="muted">Full R Markdown code (runs in about 5 minutes; the course data is not included)</p>
+</section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Jinglin (Lynn) Cao</span>
+      <a href="https://www.linkedin.com/in/jinglin-cao" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+</body>
+</html>
