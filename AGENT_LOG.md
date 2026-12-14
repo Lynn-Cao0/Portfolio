@@ -1,0 +1,34 @@
+# Agent log
+
+## 2026-12-14: Initial portfolio site
+
+Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) that GitHub Pages serves from the repository root.
+
+**Pages**
+- `index.html`: name, positioning statement and a grid of project cards.
+- `about.html`: education, interests and LinkedIn contact.
+- `projects/semiconductor.html`, `projects/ai-investment.html`, `projects/rental.html`: one page per project, built from `portfolio_project_assets/<project>/project-page.md`.
+
+**How the project pages were made**
+- The text of each `project-page.md` was converted to HTML word for word. A check confirmed that every line of each markdown file appears on its page, and that no file names are visible.
+- Images appear in the order of the "Slides" or "Charts" list, each captioned with that list's description. The two automotive slides share one caption. Each image links to its full-size file.
+- Every link under "Sources" or "Data sources" is clickable and opens in a new tab.
+- The AI investment page links to the PDF as "Full report (Chinese, PDF)", in the page header and in its Files section. Both links open in a new tab.
+- Home cards use each page's first heading as the title and the first sentence of "What this is" or "The question" as the blurb. Thumbnails: slide 04 for semiconductor, the net yield heatmap for rental, and a text-only panel for AI investment.
+
+**Shared files**
+- `css/style.css`: one teal accent color, system sans-serif font, responsive layout. Images use `max-width: 100%` and `height: auto`.
+- `js/main.js`: the navigation menu that collapses on phones (toggle button, Escape to close, closes when a link is chosen).
+- `.nojekyll`: tells GitHub Pages to serve the files as they are.
+
+**Checks**
+- Tested in headless Chromium at 375px and 1280px wide. No horizontal scrolling, the phone menu opens and closes, and all images, pages and the PDF load without errors.
+
+**Commits**
+1. Site skeleton and navigation
+2. About page
+3. Semiconductor project page
+4. AI investment project page
+5. Rental project page
+6. Styling
+7. This log
