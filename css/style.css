@@ -726,3 +726,34 @@ figcaption {
   margin: 0;
   max-width: 100%;
 }
+
+/* Essay / blog layout: comfortable reading measure */
+
+/* 34em is about 70 characters of running text in this font. */
+.essay .project-section > * {
+  max-width: 34em;
+}
+
+.essay .project-section p {
+  font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.1875rem);
+  line-height: 1.8;
+  margin-bottom: 1.35rem;
+}
+
+.essay .project-section .subhead {
+  margin: 2.5rem 0 0.6rem;
+  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.3125rem);
+  line-height: 1.4;
+}
+
+.essay .project-section .subhead strong {
+  font-weight: 650;
+}
+
+.essay #what-this-is p {
+  color: var(--muted);
+}
+
+.essay .project-section + .project-section {
+  margin-top: 3rem;
+}
