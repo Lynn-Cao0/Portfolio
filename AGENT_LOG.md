@@ -67,3 +67,11 @@ Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) th
 - Added `projects/debate-persuasion.html` from its `project-page.md` as a blog-style page: article text with a line width of about 70 characters, slightly larger type and numbered points set as subheadings. Its home card is text-only, in the same style as the AI investment card.
 - Added styles for the image grid and the essay layout to `css/style.css` (rules only added, none changed). The other pages were not edited.
 - Checked in headless Chromium: no horizontal scrolling at 375px or 1280px, no failed requests, and every text line and table cell from both markdown files appears on its page.
+
+## 2026-12-14: Updated semiconductor and vocab pages
+
+- Pull request #5 had been merged, so the working branch was restarted from the latest `main`, which already held the updated files in `portfolio_project_assets/semiconductor/` and `portfolio_project_assets/vocab/`.
+- `projects/semiconductor.html`: new tools line, slide 09 added between slides 08 and 10 with its caption, and the revised slide note. The slide images were replaced in the assets folder and the page points at the same file names.
+- `projects/vocab.html`: text updated to the revised `project-page.md` (core loop, design decisions, prototype list). `prototype-read-passage.png` is now shown before `prototype-fill-the-blank.png` under "Screenshots" with the new captions, and the demo iframe height is 760px.
+- Regenerated only these two pages. The home page, other project pages and shared files were not changed, so the two home cards still match the first sentence of each page and use the updated thumbnail images.
+- Checked in headless Chromium: every line of both markdown files appears on its page, no horizontal scrolling at 375px or 1280px, all images load, and the updated demo runs inside the frame.

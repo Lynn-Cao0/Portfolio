@@ -38,7 +38,7 @@
     <article class="container prose project">
 <section class="project-section" id="what-this-is">
 <h2>What this is</h2>
-<p>Context Vocab is a vocabulary tool I am designing for myself: a non-native English speaker studying business who needs workplace and market language, not exam words. This page covers the product thinking behind it and a working prototype of its core feature, context-based review. You can try the prototype below.</p>
+<p>Context Vocab is a vocabulary tool I am designing for myself: a non-native English speaker studying business who needs workplace and market language, not exam words. This page covers the product thinking behind it and a working prototype of its core loop: read a word in context, then use it in a new one. You can try the prototype below.</p>
 </section>
 <section class="project-section" id="the-problem">
 <h2>The problem</h2>
@@ -55,19 +55,19 @@
 <section class="project-section" id="design-decisions">
 <h2>Design decisions</h2>
 <ol>
-  <li><strong>Context before definition.</strong> The default mode shows a real-style sentence with the word blanked out. You have to work out the meaning from the context before you see the definition.</li>
+  <li><strong>Read first, then test.</strong> Each round starts with a short business passage that uses six target words in context, with the words highlighted. You can show their meanings if you need them.</li>
+  <li><strong>Hide the passage, change the sentence.</strong> When you're ready, the passage disappears and each word comes back in a new sentence with the word blanked out. You can't copy from the text you just read. You have to understand what the word means and use it in a new context.</li>
   <li><strong>English-only review.</strong> Definitions are in plain English, not translated, so you practice thinking in English.</li>
-  <li><strong>Learn and review in the same round.</strong> A word you miss comes back a few cards later in the same session, instead of waiting for tomorrow.</li>
-  <li><strong>Two directions of recall.</strong> "Fill the blank" tests understanding in context. "Definition → word" tests whether you can produce the word yourself.</li>
+  <li><strong>Learn and review in the same round.</strong> A word you miss comes back a couple of cards later in the same session, instead of waiting for tomorrow.</li>
   <li><strong>Hints that keep you trying.</strong> A hint reveals one letter at a time, so you can get to the answer without simply giving up.</li>
 </ol>
 </section>
 <section class="project-section" id="the-prototype">
 <h2>The prototype</h2>
 <ul>
-  <li>18 business and workplace terms, from market language (headwind, guidance, destocking, pricing power) to everyday office phrases (bandwidth, circle back, buy-in).</li>
-  <li>Two review modes, letter-by-letter hints, instant feedback that shows the definition and the full sentence, and a first-try score.</li>
-  <li>The example sentences were written for this demo, not copied from news articles.</li>
+  <li>Three short passages, each built around six terms (18 in total): earnings season (headwind, guidance, pricing power…), supply chains and startups (lead time, nearshoring, unit economics…), and an office meeting (buy-in, bandwidth, circle back…).</li>
+  <li>A two-step flow: read the passage, then hide it and fill the blanks in new sentences. Instant feedback shows the definition and the full sentence, plus a first-try score at the end of each passage.</li>
+  <li>All passages and example sentences were written for this demo, not copied from news articles.</li>
   <li>Runs in the browser with no account and no data collection.</li>
 </ul>
 </section>
@@ -83,14 +83,18 @@
 <section class="project-section" id="screenshots">
 <h2>Screenshots</h2>
 <figure>
-  <a class="figure-link" href="../portfolio_project_assets/vocab/prototype-fill-the-blank.png" target="_blank" rel="noopener" aria-label="Open full-size image: Fill-the-blank mode on a phone, after a wrong answer"><img src="../portfolio_project_assets/vocab/prototype-fill-the-blank.png" alt="Fill-the-blank mode on a phone, after a wrong answer" width="375" height="720" loading="lazy"></a>
-  <figcaption>Fill-the-blank mode on a phone, after a wrong answer</figcaption>
+  <a class="figure-link" href="../portfolio_project_assets/vocab/prototype-read-passage.png" target="_blank" rel="noopener" aria-label="Open full-size image: Step 1: reading the passage on a phone"><img src="../portfolio_project_assets/vocab/prototype-read-passage.png" alt="Step 1: reading the passage on a phone" width="375" height="760" loading="lazy"></a>
+  <figcaption>Step 1: reading the passage on a phone</figcaption>
+</figure>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/vocab/prototype-fill-the-blank.png" target="_blank" rel="noopener" aria-label="Open full-size image: Step 2: a new sentence with the word blanked out, after a wrong answer"><img src="../portfolio_project_assets/vocab/prototype-fill-the-blank.png" alt="Step 2: a new sentence with the word blanked out, after a wrong answer" width="375" height="680" loading="lazy"></a>
+  <figcaption>Step 2: a new sentence with the word blanked out, after a wrong answer</figcaption>
 </figure>
 </section>
 <section class="project-section" id="try-it">
 <h2>Try it</h2>
 <div class="demo-frame">
-  <iframe src="../portfolio_project_assets/vocab/demo.html" title="Interactive prototype" width="100%" height="640" style="border:0" loading="lazy"></iframe>
+  <iframe src="../portfolio_project_assets/vocab/demo.html" title="Interactive prototype" width="100%" height="760" style="border:0" loading="lazy"></iframe>
 </div>
 <p class="demo-link"><a href="../portfolio_project_assets/vocab/demo.html" target="_blank" rel="noopener">Open full screen</a></p>
 </section>
