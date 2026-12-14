@@ -1,7 +1,7 @@
 # China in the Semiconductor Value Chain, 2022
 
 **Industry research · Supply chain · Market analysis**
-Tools: Excel, PowerPoint · Sources: WSTS/SIA, SEMI, IPnest, China Semiconductor Industry Association, Zhiyan Consulting
+Tools: PowerPoint · Sources: WSTS/SIA, SEMI, IPnest, China Semiconductor Industry Association, Zhiyan Consulting
 
 ## What this is
 This is an 11-slide research deck that looks at where mainland China stood at each stage of the semiconductor value chain in 2022: chip design (EDA software and IP), wafer fabrication (equipment and silicon wafers), and assembly and test. It also covers how the cyclical downturn and US export controls changed the picture during the year. A short follow-up deck breaks down automotive chips and looks at microcontrollers (MCUs) in more detail.
@@ -35,10 +35,11 @@ This is an 11-slide research deck that looks at where mainland China stood at ea
 - `semiconductor-slide-06.png`: Design: EDA and IP
 - `semiconductor-slide-07.png`: Wafer fabrication: equipment and silicon wafers
 - `semiconductor-slide-08.png`: Assembly and test
+- `semiconductor-slide-09.png`: The cycle, from the 2021 shortage to 2022 overcapacity
 - `semiconductor-slide-10.png`: Key 2022 events
 - `automotive-chips-taxonomy.png`, `automotive-chips-mcu.png`: Automotive chips deep dive
 
-*The slides are in Chinese. Each slide footer gives its data sources.*
+*Each slide footer gives its data sources. Slides translated from the Chinese original.*
 
 ## Sources
 - SIA, "Global Semiconductor Sales Increase 3.2% in 2022" (Feb 2023): https://www.semiconductors.org/global-semiconductor-sales-increase-3-2-in-2022-despite-second-half-slowdown/
