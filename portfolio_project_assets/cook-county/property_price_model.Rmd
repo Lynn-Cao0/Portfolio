@@ -1,0 +1,327 @@
+---
+title: "property_price_model"
+output: html_document
+author: "Jinglin Cao"
+date: "2026-11-08"
+---
+Full run time: about 5 minutes on a laptop (4.2 minutes measured). 
+
+## 0. Setup
+```{r setup}
+rm(list = ls())          # start from a clean environment
+start_time <- Sys.time() # to report total run time
+set.seed(550)            # makes CV folds and models reproducible
+
+library(ranger)   # random forest (fast implementation of randomForest)
+library(glmnet)   # LASSO
+library(xgboost)  # gradient boosting
+library(ggplot2)  # slide figure
+
+# Read data; treat empty cells as missing
+historic   <- read.csv("historic_property_data.csv", na.strings = c("NA", ""))
+to_predict <- read.csv("predict_property_data.csv",  na.strings = c("NA", ""))
+
+y <- historic$sale_price  # target: sale price in dollars
+n <- nrow(historic)       # 50,000 training properties
+dim(historic); dim(to_predict)
+```
+
+## 1. Exploratory data analysis
+
+```{r eda}
+# Sale price is strongly right-skewed with extreme values
+summary(y)
+quantile(y, c(0.01, 0.05, 0.50, 0.95, 0.99))
+sum(y < 10000); sum(y > 2e6)
+skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
+c(price = skew(y), log_price = skew(log(y)))
+par(mfrow = c(1, 2))
+hist(y / 1000, breaks = 100, main = "Sale price", xlab = "$ thousands")
+hist(log(y), breaks = 100, main = "Log sale price", xlab = "log($)")
+par(mfrow = c(1, 1))
+
+# Missing values: share missing per variable
+miss <- sort(colMeans(is.na(historic)), decreasing = TRUE)
+round(miss[miss > 0], 3)
+
+# Most missingness is structural (feature not present)
+table(garage_size = historic$char_gar1_size,
+      garage_detail_missing = is.na(historic$char_gar1_att), useNA = "ifany")
+table(use = historic$char_use,
+      apts_missing = is.na(historic$char_apts), useNA = "ifany")
+
+# Non-market sales sell far below market
+tapply(y, historic$ind_arms_length, median)
+tapply(y, historic$meta_deed_type, median)
+
+# Correlation of key numeric predictors with sale price
+num_check <- c("meta_certified_est_bldg", "meta_certified_est_land",
+               "char_bldg_sf", "char_hd_sf", "char_age", "char_fbath",
+               "char_rooms", "econ_midincome", "econ_tax_rate")
+sort(round(cor(historic[, num_check], y, use = "complete.obs")[, 1], 2))
+
+# Price vs building size: non-linear, widening spread
+plot(historic$char_bldg_sf, y / 1000, pch = ".",
+     xlab = "Building square feet", ylab = "Sale price ($ thousands)")
+
+# Number of levels in location variables
+c(townships = length(unique(historic$meta_town_code)),
+  neighborhoods = length(unique(historic$meta_nbhd)))
+```
+## 2. Data preparation
+
+```{r}
+num_vars <- c("meta_certified_est_bldg", "meta_certified_est_land",
+              "char_hd_sf", "char_age", "char_rooms", "char_beds",
+              "char_fbath", "char_hbath", "char_frpl", "char_ot_impr",
+              "char_bldg_sf", "geo_tract_pop", "geo_white_perc",
+              "geo_black_perc", "geo_asian_perc", "geo_his_perc",
+              "geo_other_perc", "geo_ohare_noise", "geo_floodplain",
+              "geo_fs_flood_factor", "geo_fs_flood_risk_direction",
+              "geo_withinmr100", "geo_withinmr101300",
+              "econ_tax_rate", "econ_midincome")
+bool_vars <- c("ind_large_home", "ind_arms_length")
+cat_vars <- c("char_ext_wall", "char_roof_cnst", "char_bsmt", "char_bsmt_fin",
+              "char_heat", "char_oheat", "char_air", "char_attic_type",
+              "char_attic_fnsh", "char_tp_plan", "char_tp_dsgn",
+              "char_gar1_size", "char_gar1_cnst", "char_gar1_att",
+              "char_gar1_area", "char_use", "char_type_resd", "char_porch",
+              "char_apts", "meta_class", "meta_deed_type", "meta_town_code")
+# Dropped: char_renovation and meta_cdu (mostly missing); char_cnst_qlty,
+# char_repair_cnd, char_site (codebook: not useful); zip/city/municipality/
+# school districts (location covered by township + neighborhood)
+
+# Missing categorical -> "NONE" category (structural missingness).
+# Missing numeric (~0.3% of rows, geo fields) -> historic median + flag.
+num_medians <- sapply(num_vars, function(v) median(as.numeric(historic[[v]]), na.rm = TRUE))
+
+make_features <- function(df) {
+  X <- data.frame(row.names = seq_len(nrow(df)))
+  for (v in num_vars) {
+    x <- as.numeric(df[[v]])
+    x[is.na(x)] <- num_medians[v]
+    X[[v]] <- x
+  }
+  for (v in bool_vars) {
+    X[[v]] <- as.numeric(toupper(as.character(df[[v]])) %in% c("TRUE", "T", "1"))
+  }
+  X$geo_missing <- as.numeric(is.na(df$geo_tract_pop))
+  for (v in cat_vars) {
+    x <- as.character(df[[v]])
+    x[is.na(x)] <- "NONE"
+    X[[v]] <- x
+  }
+  X
+}
+
+# Build on historic + predict together so factor levels match
+use_cols <- c(num_vars, bool_vars, cat_vars)
+X_all <- make_features(rbind(historic[, use_cols], to_predict[, use_cols]))
+for (v in cat_vars) X_all[[v]] <- factor(X_all[[v]])
+X_hist <- X_all[1:n, ]
+X_pred <- X_all[(n + 1):nrow(X_all), ]
+
+# Neighborhood (~845 levels) -> median log price of the neighborhood,
+# shrunk toward the township median when it has few sales.
+# Computed from training data only, so the validation fold never leaks.
+nbhd_encode <- function(nbhd_tr, town_tr, y_tr, nbhd_new, town_new, k = 20) {
+  ly <- log(y_tr)
+  n_med <- tapply(ly, nbhd_tr, median)
+  n_cnt <- tapply(ly, nbhd_tr, length)
+  t_med <- tapply(ly, town_tr, median)
+  tm <- t_med[as.character(town_new)]; tm[is.na(tm)] <- median(ly)
+  nm <- n_med[as.character(nbhd_new)]; nm[is.na(nm)] <- 0
+  nc <- n_cnt[as.character(nbhd_new)]; nc[is.na(nc)] <- 0
+  as.numeric((nm * nc + tm * k) / (nc + k))
+}
+
+dim(X_hist); dim(X_pred); sum(is.na(X_hist))
+```
+## 3. Cross-validation setup
+```{r}
+# Same 5 folds for every model, so comparisons are fair
+K <- 5
+fold <- sample(rep(1:K, length.out = n))
+folds <- lapply(1:K, function(k) {
+  tr <- which(fold != k); te <- which(fold == k)
+  Xtr <- X_hist[tr, ]; Xte <- X_hist[te, ]
+  Xtr$nbhd_te <- nbhd_encode(historic$meta_nbhd[tr], historic$meta_town_code[tr], y[tr],
+                             historic$meta_nbhd[tr], historic$meta_town_code[tr])
+  Xte$nbhd_te <- nbhd_encode(historic$meta_nbhd[tr], historic$meta_town_code[tr], y[tr],
+                             historic$meta_nbhd[te], historic$meta_town_code[te])
+  list(tr = tr, te = te, Xtr = Xtr, Xte = Xte)
+})
+
+# Fit a model on each training fold, predict the held-out fold
+run_cv <- function(fit_predict) {
+  pred <- numeric(n)
+  for (f in folds) pred[f$te] <- fit_predict(f$Xtr, y[f$tr], f$Xte)
+  pred
+}
+rmse <- function(pred) sqrt(mean((pred - y)^2))
+
+table(fold)
+```
+## 4. Models 0 and 1: intercept only and linear baseline
+```{r}
+# Model 0: predict the average price for every home
+cv_m0 <- run_cv(function(Xtr, ytr, Xte) rep(mean(ytr), nrow(Xte)))
+
+# Model 1a (baseline): six house characteristics + township
+cv_lm <- run_cv(function(Xtr, ytr, Xte) {
+  fit <- lm(y ~ char_bldg_sf + char_hd_sf + char_age + char_fbath +
+              char_hbath + char_beds + meta_town_code, data = cbind(y = ytr, Xtr))
+  predict(fit, newdata = Xte)
+})
+
+# Model 1b (reference): assessor's certified estimate only
+cv_cert <- run_cv(function(Xtr, ytr, Xte) {
+  fit <- lm(y ~ meta_certified_est_bldg + meta_certified_est_land,
+            data = cbind(y = ytr, Xtr))
+  predict(fit, newdata = Xte)
+})
+
+c(intercept = rmse(cv_m0), baseline_lm = rmse(cv_lm), certified_est = rmse(cv_cert))
+```
+## 5. Model 2: LASSO
+```{r}
+# All predictors, categoricals one-hot encoded; lambda chosen by inner CV
+system.time(
+  cv_lasso <- run_cv(function(Xtr, ytr, Xte) {
+    mm <- model.matrix(~ ., data = rbind(Xtr, Xte))[, -1]
+    ntr <- nrow(Xtr)
+    fit <- cv.glmnet(mm[1:ntr, ], ytr, alpha = 1, nfolds = 5)
+    as.numeric(predict(fit, mm[-(1:ntr), ], s = "lambda.min"))
+  })
+)
+rmse(cv_lasso)
+```
+## 6. Model 3: Random forest
+```{r}
+# 500 trees; mtry = p/3 predictors tried per split (decorrelates trees,
+# so the dominant certified-estimate variable does not drive every tree)
+rf_fit <- function(X, yy, importance = "none") {
+  ranger(y ~ ., data = cbind(y = yy, X),
+         num.trees = 500, mtry = floor(ncol(X) / 3), min.node.size = 5,
+         respect.unordered.factors = "order", importance = importance,
+         seed = 550)
+}
+system.time(
+  cv_rf <- run_cv(function(Xtr, ytr, Xte) predict(rf_fit(Xtr, ytr), data = Xte)$predictions)
+)
+rmse(cv_rf)
+```
+## 7. Model 4: Gradient boosting
+```{r}
+to_matrix <- function(X) {  # factors -> integer codes for xgboost
+  for (v in cat_vars) X[[v]] <- as.integer(X[[v]])
+  as.matrix(X)
+}
+xgb_params <- list(objective = "reg:squarederror", eta = 0.03, max_depth = 6,
+                   min_child_weight = 20, subsample = 0.8,
+                   colsample_bytree = 0.8, nthread = 2)
+
+# 4a: model dollar prices directly
+system.time(
+  cv_gb <- run_cv(function(Xtr, ytr, Xte) {
+    fit <- xgb.train(params = xgb_params, data = xgb.DMatrix(to_matrix(Xtr), label = ytr),
+                     nrounds = 1500, verbose = 0)
+    predict(fit, xgb.DMatrix(to_matrix(Xte)))
+  })
+)
+rmse(cv_gb)
+
+# 4b: model log prices, back-transform with smearing correction
+#     (tried because prices are skewed; did not help on dollar error)
+system.time(
+  cv_gb_log <- run_cv(function(Xtr, ytr, Xte) {
+    Mtr <- to_matrix(Xtr)
+    fit <- xgb.train(params = xgb_params, data = xgb.DMatrix(Mtr, label = log(ytr)),
+                     nrounds = 1500, verbose = 0)
+    smear <- mean(exp(log(ytr) - predict(fit, xgb.DMatrix(Mtr))))
+    exp(predict(fit, xgb.DMatrix(to_matrix(Xte)))) * smear
+  })
+)
+rmse(cv_gb_log)
+```
+## 8. Compare models and figure
+
+```{r compare, fig.width = 12, fig.height = 5.5}
+# CV error of every model, and % improvement over the linear baseline
+results <- data.frame(
+  model = c("0 Intercept only", "1a Linear (baseline)", "1b Linear: certified estimate",
+            "2 LASSO", "3 Random forest", "4a Boosting ($)", "4b Boosting (log)"),
+  cv_rmse = round(sapply(list(cv_m0, cv_lm, cv_cert, cv_lasso, cv_rf, cv_gb, cv_gb_log), rmse)))
+results$pct_lower_than_baseline <- round(100 * (1 - results$cv_rmse / results$cv_rmse[2]), 1)
+print(results, row.names = FALSE)
+
+# Accuracy by price level (for memo limitation): mean actual vs mean prediction
+decile <- cut(y, quantile(y, 0:10 / 10), include.lowest = TRUE, labels = 1:10)
+by_decile <- data.frame(decile = 1:10,
+                        mean_actual = round(tapply(y, decile, mean)),
+                        baseline_lm = round(tapply(cv_lm, decile, mean)),
+                        boosting = round(tapply(cv_gb, decile, mean)))
+print(by_decile, row.names = FALSE)
+
+# Slide figure: CV error of baseline vs three models
+fig <- data.frame(model = c("Linear regression (baseline)", "LASSO",
+                            "Random forest", "Gradient boosting"),
+                  rmse = c(rmse(cv_lm), rmse(cv_lasso), rmse(cv_rf), rmse(cv_gb)),
+                  type = c("baseline", "other", "other", "chosen"))
+pct <- round(100 * (1 - fig$rmse / fig$rmse[1]))
+fig$label <- paste0("$", format(round(fig$rmse), big.mark = ","),
+                    ifelse(fig$type == "baseline", "", paste0("  (-", pct, "%)")))
+fig$model <- factor(fig$model, levels = rev(fig$model))  # baseline on top
+
+p <- ggplot(fig, aes(x = rmse, y = model, fill = type)) +
+  geom_col(width = 0.65) +
+  geom_text(aes(label = label), hjust = -0.05, size = 8) +
+  scale_fill_manual(values = c(baseline = "grey65", other = "#9ecae1", chosen = "#08519c"),
+                    guide = "none") +
+  scale_x_continuous(labels = function(x) ifelse(is.na(x), "", paste0("$", x / 1000, "k")),
+                     limits = c(0, max(fig$rmse) * 1.55), expand = c(0, 0)) +
+    labs(x = "Root mean squared error in dollars\n(5-fold cross-validation)", y = NULL) +
+  theme_minimal(base_size = 24) +
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank(),
+        axis.text = element_text(size = 22, colour = "black"))
+p
+ggsave("slide_figure.png", p, width = 12, height = 5.5, dpi = 200)
+```
+
+## 9. Final model and predictions
+```{r}
+# Refit gradient boosting on all historic data
+X_hist$nbhd_te <- nbhd_encode(historic$meta_nbhd, historic$meta_town_code, y,
+                              historic$meta_nbhd, historic$meta_town_code)
+X_pred$nbhd_te <- nbhd_encode(historic$meta_nbhd, historic$meta_town_code, y,
+                              to_predict$meta_nbhd, to_predict$meta_town_code)
+M_hist <- to_matrix(X_hist)
+M_pred <- to_matrix(X_pred)
+gb_final <- xgb.train(params = xgb_params, data = xgb.DMatrix(M_hist, label = y),
+                      nrounds = 1500, verbose = 0)
+
+# Training error vs CV error (CV is the honest estimate)
+c(train_rmse = rmse(predict(gb_final, xgb.DMatrix(M_hist))), cv_rmse = rmse(cv_gb))
+
+# Typical error for a single home (less affected by luxury outliers)
+c(median_abs_error = median(abs(cv_gb - y)),
+  median_pct_error = median(abs(cv_gb - y) / y) * 100)
+
+# Most important predictors
+head(xgb.importance(model = gb_final), 10)
+
+# Predict and export (no negative values, no scientific notation)
+assessed <- pmax(predict(gb_final, xgb.DMatrix(M_pred)), min(y))  # floor at lowest historic sale ($1,000)
+options(scipen = 999)
+out <- data.frame(pid = to_predict$pid, assessed_value = round(assessed, 2))
+stopifnot(nrow(out) == 10000, all(out$pid == 1:10000),
+          !anyNA(out$assessed_value), all(out$assessed_value >= 0))
+write.csv(out, "assessed_value.csv", row.names = FALSE)
+summary(out$assessed_value)
+head(out)
+
+difftime(Sys.time(), start_time, units = "mins")
+```
+
+
