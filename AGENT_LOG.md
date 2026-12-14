@@ -59,3 +59,11 @@ Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) th
 - The "Figure" section shows `model-comparison.png` with its caption. The "Files" section has an "R Markdown code" download link for `property_price_model.Rmd`, followed by the description from the page.
 - Added a card to the home grid using `model-comparison.png` as the thumbnail.
 - Added table styles to `css/style.css` (rules only added, none changed). The other pages were not edited.
+
+## 2026-12-14: APA cat adoption page and debate essay page
+
+- Pull request #4 had been merged, so the working branch was restarted from the latest `main`, which already contained `portfolio_project_assets/apa-adoption/` and `portfolio_project_assets/debate-persuasion/`.
+- Added `projects/apa-adoption.html` from its `project-page.md`, with the text and numbers as written and no file names shown. The results table is an HTML table that fits 375px. The five phone screenshots appear in the listed order with their captions, three across on desktop (each about 300px wide) and stacked on phones. The home card uses `cover.jpg` as its thumbnail.
+- Added `projects/debate-persuasion.html` from its `project-page.md` as a blog-style page: article text with a line width of about 70 characters, slightly larger type and numbered points set as subheadings. Its home card is text-only, in the same style as the AI investment card.
+- Added styles for the image grid and the essay layout to `css/style.css` (rules only added, none changed). The other pages were not edited.
+- Checked in headless Chromium: no horizontal scrolling at 375px or 1280px, no failed requests, and every text line and table cell from both markdown files appears on its page.
