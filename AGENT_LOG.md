@@ -75,3 +75,13 @@ Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) th
 - `projects/vocab.html`: text updated to the revised `project-page.md` (core loop, design decisions, prototype list). `prototype-read-passage.png` is now shown before `prototype-fill-the-blank.png` under "Screenshots" with the new captions, and the demo iframe height is 760px.
 - Regenerated only these two pages. The home page, other project pages and shared files were not changed, so the two home cards still match the first sentence of each page and use the updated thumbnail images.
 - Checked in headless Chromium: every line of both markdown files appears on its page, no horizontal scrolling at 375px or 1280px, all images load, and the updated demo runs inside the frame.
+
+## 2026-12-14: Home grid filters, tags and order
+
+- Pull request #6 had been merged, so the working branch was restarted from the latest `main`.
+- Reordered the home cards: Context Vocab, Cook County, APA adoption post, Semiconductor, AI investment, LA rental, College-Town Home Sales, debate essay.
+- Added a tag chip to each card (AI Product, Analytics, Go-to-Market, Supply Chain or Writing) and a `data-tag` attribute used for filtering.
+- Added a row of filter buttons above the grid: All (selected by default), AI Product, Analytics, Supply Chain, Go-to-Market, Writing. The row wraps inside its own container, so nothing scrolls sideways at 375px (also checked at 320px).
+- The filter script is `js/filter.js`, loaded only by `index.html`. The buttons are hidden in the HTML and shown by the script, so without JavaScript every card still shows. The selected button uses `aria-pressed`, and a screen-reader status line announces how many projects are shown.
+- Added styles to `css/style.css` (rules only added, none changed). No project page text and no other pages were changed.
+- Checked in headless Chromium: each filter shows the right cards (2, 3, 1, 1, 1 and 8 for All), keyboard activation works, and there are no failed requests.
