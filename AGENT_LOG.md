@@ -42,3 +42,11 @@ Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) th
 - Added a Context Vocab card to the home grid, using `prototype-fill-the-blank.png` as the thumbnail.
 - Added small styles for the embedded demo to `css/style.css`. The other project pages and About page were not changed.
 - Checked in headless Chromium: no horizontal scrolling at 375px or 1280px, the demo loads and runs inside the frame, and there are no failed requests.
+
+## 2026-12-14: College-Town Home Sales project page
+
+- Saved the supplied page text as `portfolio_project_assets/college-town/project-page.md` and built `projects/college-town.html` from it, with the text as written.
+- The "Try it" section embeds https://lynn-cao0.github.io/College-Town-Home-Sales/ in an iframe (width 100%, height 700px, no border) with an "Open full site" link that opens in a new tab.
+- Added a text-only card to the home grid, in the same style as the AI investment card.
+- No other pages or shared files were changed.
+- Checked in headless Chromium: no horizontal scrolling at 375px or 1280px. The live site could not be loaded in this session because its host is blocked by the session's network, so the embed itself was not tested.
