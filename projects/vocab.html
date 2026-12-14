@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Vocab: A Business-English Vocabulary Tool for Non-Native Speakers · Jinglin (Lynn) Cao</title>
+  <meta name="description" content="Context Vocab is a vocabulary tool I am designing for myself: a non-native English speaker studying business who needs workplace and market language, not exam words.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">Jinglin (Lynn) Cao</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../index.html#projects" aria-current="page">Projects</a></li>
+          <li><a href="../about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="container">
+        <p class="back-link"><a href="../index.html#projects">&larr; All projects</a></p>
+        <p class="eyebrow">Personal product project · Concept + working web prototype</p>
+        <h1>Context Vocab: A Business-English Vocabulary Tool for Non-Native Speakers</h1>
+        <p class="project-meta">Tools: HTML, CSS, JavaScript · Prototype coded with an AI coding assistant (Claude)</p>
+      </div>
+    </section>
+
+    <article class="container prose project">
+<section class="project-section" id="what-this-is">
+<h2>What this is</h2>
+<p>Context Vocab is a vocabulary tool I am designing for myself: a non-native English speaker studying business who needs workplace and market language, not exam words. This page covers the product thinking behind it and a working prototype of its core feature, context-based review. You can try the prototype below.</p>
+</section>
+<section class="project-section" id="the-problem">
+<h2>The problem</h2>
+<p>I tried existing vocabulary apps and found two gaps:</p>
+<ul>
+  <li><strong>They aren't current enough.</strong> Business students need to stay sensitive to real-world news. Workplace and market vocabulary is purpose-driven, so it has to come from specialized, up-to-date sources, not a fixed word list.</li>
+  <li><strong>They don't leave blanks.</strong> What helps me most is reviewing while I learn. For a non-native speaker, a fill-in-the-blank question doesn't just test memory. It trains me to understand the context a word lives in.</li>
+</ul>
+</section>
+<section class="project-section" id="who-it-s-for">
+<h2>Who it's for</h2>
+<p>Non-native English speakers in business programs or early-career business roles who read financial news, case studies and analyst reports, and want to use that language at work. The first user is me.</p>
+</section>
+<section class="project-section" id="design-decisions">
+<h2>Design decisions</h2>
+<ol>
+  <li><strong>Context before definition.</strong> The default mode shows a real-style sentence with the word blanked out. You have to work out the meaning from the context before you see the definition.</li>
+  <li><strong>English-only review.</strong> Definitions are in plain English, not translated, so you practice thinking in English.</li>
+  <li><strong>Learn and review in the same round.</strong> A word you miss comes back a few cards later in the same session, instead of waiting for tomorrow.</li>
+  <li><strong>Two directions of recall.</strong> "Fill the blank" tests understanding in context. "Definition → word" tests whether you can produce the word yourself.</li>
+  <li><strong>Hints that keep you trying.</strong> A hint reveals one letter at a time, so you can get to the answer without simply giving up.</li>
+</ol>
+</section>
+<section class="project-section" id="the-prototype">
+<h2>The prototype</h2>
+<ul>
+  <li>18 business and workplace terms, from market language (headwind, guidance, destocking, pricing power) to everyday office phrases (bandwidth, circle back, buy-in).</li>
+  <li>Two review modes, letter-by-letter hints, instant feedback that shows the definition and the full sentence, and a first-try score.</li>
+  <li>The example sentences were written for this demo, not copied from news articles.</li>
+  <li>Runs in the browser with no account and no data collection.</li>
+</ul>
+</section>
+<section class="project-section" id="roadmap">
+<h2>Roadmap</h2>
+<ul>
+  <li><strong>Phase 2: words from my own reading.</strong> Paste a news article or case study, an AI model suggests candidate terms with the sentence each came from, and I choose which ones to keep.</li>
+  <li><strong>Phase 3: lock-screen widget.</strong> Show one blanked sentence at a time on my iPhone lock screen or home screen (planned with Scriptable), so review happens in small moments during the day.</li>
+  <li><strong>Phase 4: feedback on my own English.</strong> I write my own sentence with the word, and an AI model corrects the grammar and usage.</li>
+</ul>
+<p class="callout"><strong>Open questions:</strong> how to store source sentences without copying whole articles (short snippets plus a link to the source); keeping AI API keys off any public code; and how much an AI call per article would cost.</p>
+</section>
+<section class="project-section" id="screenshots">
+<h2>Screenshots</h2>
+<figure>
+  <a class="figure-link" href="../portfolio_project_assets/vocab/prototype-fill-the-blank.png" target="_blank" rel="noopener" aria-label="Open full-size image: Fill-the-blank mode on a phone, after a wrong answer"><img src="../portfolio_project_assets/vocab/prototype-fill-the-blank.png" alt="Fill-the-blank mode on a phone, after a wrong answer" width="375" height="720" loading="lazy"></a>
+  <figcaption>Fill-the-blank mode on a phone, after a wrong answer</figcaption>
+</figure>
+</section>
+<section class="project-section" id="try-it">
+<h2>Try it</h2>
+<div class="demo-frame">
+  <iframe src="../portfolio_project_assets/vocab/demo.html" title="Interactive prototype" width="100%" height="640" style="border:0" loading="lazy"></iframe>
+</div>
+<p class="demo-link"><a href="../portfolio_project_assets/vocab/demo.html" target="_blank" rel="noopener">Open full screen</a></p>
+</section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Jinglin (Lynn) Cao</span>
+      <a href="https://www.linkedin.com/in/jinglin-cao" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+</body>
+</html>
