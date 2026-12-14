@@ -50,3 +50,12 @@ Built a static portfolio site (plain HTML, CSS and JavaScript, no build step) th
 - Added a text-only card to the home grid, in the same style as the AI investment card.
 - No other pages or shared files were changed.
 - Checked in headless Chromium: no horizontal scrolling at 375px or 1280px. The live site could not be loaded in this session because its host is blocked by the session's network, so the embed itself was not tested.
+
+## 2026-12-14: Cook County home value project page
+
+- Pull requests #2 and #3 had been merged, so the working branch was restarted from the latest `main`, which already contained `portfolio_project_assets/cook-county/`.
+- Added `projects/cook-county.html`, built from `project-page.md` with the text and numbers as written and no file names shown.
+- Both tables are real HTML tables with column and row headers. Numbers never break across lines, and the tables fit without sideways scrolling at 375px (also checked at 320px and 1280px).
+- The "Figure" section shows `model-comparison.png` with its caption. The "Files" section has an "R Markdown code" download link for `property_price_model.Rmd`, followed by the description from the page.
+- Added a card to the home grid using `model-comparison.png` as the thumbnail.
+- Added table styles to `css/style.css` (rules only added, none changed). The other pages were not edited.
