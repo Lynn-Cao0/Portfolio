@@ -36,18 +36,61 @@
     <section id="projects" class="section">
       <div class="container">
         <h2 class="section-title">Projects</h2>
+        <div class="filters" role="group" aria-label="Filter projects by category" hidden>
+          <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="AI Product" aria-pressed="false">AI Product</button>
+          <button type="button" class="filter" data-filter="Analytics" aria-pressed="false">Analytics</button>
+          <button type="button" class="filter" data-filter="Supply Chain" aria-pressed="false">Supply Chain</button>
+          <button type="button" class="filter" data-filter="Go-to-Market" aria-pressed="false">Go-to-Market</button>
+          <button type="button" class="filter" data-filter="Writing" aria-pressed="false">Writing</button>
+        </div>
+        <p id="filter-status" class="visually-hidden" role="status" aria-live="polite"></p>
         <div class="card-grid">
-          <article class="card">
+          <article class="card" data-tag="AI Product">
+            <a class="card-link" href="projects/vocab.html">
+              <div class="card-thumb"><img src="portfolio_project_assets/vocab/prototype-fill-the-blank.png" alt="" width="375" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <p class="eyebrow">Personal product project · Concept + working web prototype</p>
+                <h3 class="card-title">Context Vocab: A Business-English Vocabulary Tool for Non-Native Speakers</h3>
+                <p class="card-blurb">Context Vocab is a vocabulary tool I am designing for myself: a non-native English speaker studying business who needs workplace and market language, not exam words.</p>
+                <p class="card-tags"><span class="tag">AI Product</span></p>
+              </div>
+            </a>
+          </article>
+          <article class="card" data-tag="Analytics">
+            <a class="card-link" href="projects/cook-county.html">
+              <div class="card-thumb"><img src="portfolio_project_assets/cook-county/model-comparison.png" alt="" width="1467" height="825" loading="lazy"></div>
+              <div class="card-body">
+                <p class="eyebrow">Course project · FIN 550 Big Data Analytics, University of Illinois Urbana-Champaign · Fall 2026 · Individual project</p>
+                <h3 class="card-title">Predicting Home Values for the Cook County Assessor</h3>
+                <p class="card-blurb">A machine-learning model that estimates residential property values for the Cook County Assessor's Office.</p>
+                <p class="card-tags"><span class="tag">Analytics</span></p>
+              </div>
+            </a>
+          </article>
+          <article class="card" data-tag="Go-to-Market">
+            <a class="card-link" href="projects/apa-adoption.html">
+              <div class="card-thumb"><img src="portfolio_project_assets/apa-adoption/cover.jpg" alt="" width="600" height="1072" loading="lazy"></div>
+              <div class="card-body">
+                <p class="eyebrow">Campus animal welfare work · Animal Protection Association (APA), CUHK-Shenzhen · Content strategy and outreach</p>
+                <h3 class="card-title">Finding a Home for a Rescue Cat: One Adoption Post, 16,900 Views</h3>
+                <p class="card-blurb">As a core member of my university's animal protection association, I wrote adoption posts for rescued cats.</p>
+                <p class="card-tags"><span class="tag">Go-to-Market</span></p>
+              </div>
+            </a>
+          </article>
+          <article class="card" data-tag="Supply Chain">
             <a class="card-link" href="projects/semiconductor.html">
               <div class="card-thumb"><img src="portfolio_project_assets/semiconductor/semiconductor-slide-04.png" alt="" width="2001" height="1125" loading="lazy"></div>
               <div class="card-body">
                 <p class="eyebrow">Industry research · Supply chain · Market analysis</p>
                 <h3 class="card-title">China in the Semiconductor Value Chain, 2022</h3>
                 <p class="card-blurb">This is an 11-slide research deck that looks at where mainland China stood at each stage of the semiconductor value chain in 2022: chip design (EDA software and IP), wafer fabrication (equipment and silicon wafers), and assembly and test.</p>
+                <p class="card-tags"><span class="tag">Supply Chain</span></p>
               </div>
             </a>
           </article>
-          <article class="card">
+          <article class="card" data-tag="AI Product">
             <a class="card-link" href="projects/ai-investment.html">
               <div class="card-thumb card-thumb--text">
                 <span>Industry research</span>
@@ -57,30 +100,22 @@
               <div class="card-body">
                 <h3 class="card-title">Where Big Tech Placed Its AI Bets in 2024</h3>
                 <p class="card-blurb">This is an industry tracking report on where eight of the largest tech companies put their AI money in 2024.</p>
+                <p class="card-tags"><span class="tag">AI Product</span></p>
               </div>
             </a>
           </article>
-          <article class="card">
+          <article class="card" data-tag="Analytics">
             <a class="card-link" href="projects/rental.html">
               <div class="card-thumb"><img src="portfolio_project_assets/rental/net_yield_heatmap.png" alt="" width="1440" height="1520" loading="lazy"></div>
               <div class="card-body">
                 <p class="eyebrow">Course project · ECO3090, CUHK-Shenzhen · Spring 2025</p>
                 <h3 class="card-title">Where to Buy a Short-Term Rental in Los Angeles: A ZIP-Code Return Analysis</h3>
                 <p class="card-blurb">Which Los Angeles ZIP codes give the best return on a 2-bedroom short-term rental?</p>
+                <p class="card-tags"><span class="tag">Analytics</span></p>
               </div>
             </a>
           </article>
-          <article class="card">
-            <a class="card-link" href="projects/vocab.html">
-              <div class="card-thumb"><img src="portfolio_project_assets/vocab/prototype-fill-the-blank.png" alt="" width="375" height="720" loading="lazy"></div>
-              <div class="card-body">
-                <p class="eyebrow">Personal product project · Concept + working web prototype</p>
-                <h3 class="card-title">Context Vocab: A Business-English Vocabulary Tool for Non-Native Speakers</h3>
-                <p class="card-blurb">Context Vocab is a vocabulary tool I am designing for myself: a non-native English speaker studying business who needs workplace and market language, not exam words.</p>
-              </div>
-            </a>
-          </article>
-          <article class="card">
+          <article class="card" data-tag="Analytics">
             <a class="card-link" href="projects/college-town.html">
               <div class="card-thumb card-thumb--text">
                 <span>Course project</span>
@@ -90,30 +125,11 @@
               <div class="card-body">
                 <h3 class="card-title">College-Town Home Sales: An Interactive Data Report</h3>
                 <p class="card-blurb">An interactive web report on what homes sell for near university campuses.</p>
+                <p class="card-tags"><span class="tag">Analytics</span></p>
               </div>
             </a>
           </article>
-          <article class="card">
-            <a class="card-link" href="projects/cook-county.html">
-              <div class="card-thumb"><img src="portfolio_project_assets/cook-county/model-comparison.png" alt="" width="1467" height="825" loading="lazy"></div>
-              <div class="card-body">
-                <p class="eyebrow">Course project · FIN 550 Big Data Analytics, University of Illinois Urbana-Champaign · Fall 2026 · Individual project</p>
-                <h3 class="card-title">Predicting Home Values for the Cook County Assessor</h3>
-                <p class="card-blurb">A machine-learning model that estimates residential property values for the Cook County Assessor's Office.</p>
-              </div>
-            </a>
-          </article>
-          <article class="card">
-            <a class="card-link" href="projects/apa-adoption.html">
-              <div class="card-thumb"><img src="portfolio_project_assets/apa-adoption/cover.jpg" alt="" width="600" height="1072" loading="lazy"></div>
-              <div class="card-body">
-                <p class="eyebrow">Campus animal welfare work · Animal Protection Association (APA), CUHK-Shenzhen · Content strategy and outreach</p>
-                <h3 class="card-title">Finding a Home for a Rescue Cat: One Adoption Post, 16,900 Views</h3>
-                <p class="card-blurb">As a core member of my university's animal protection association, I wrote adoption posts for rescued cats.</p>
-              </div>
-            </a>
-          </article>
-          <article class="card">
+          <article class="card" data-tag="Writing">
             <a class="card-link" href="projects/debate-persuasion.html">
               <div class="card-thumb card-thumb--text">
                 <span>Blog post</span>
@@ -122,6 +138,7 @@
               <div class="card-body">
                 <h3 class="card-title">What Debate Taught Me About Persuading Strangers</h3>
                 <p class="card-blurb">A short essay on the idea that ties together two things I cared about most in college: competitive debate, where I was Champion and Best Debater at the CUHK-Shenzhen Debate Tournament in 2024, and finding homes for rescued cats with my university's animal protection association.</p>
+                <p class="card-tags"><span class="tag">Writing</span></p>
               </div>
             </a>
           </article>
@@ -137,5 +154,6 @@
     </div>
   </footer>
   <script src="js/main.js"></script>
+  <script src="js/filter.js"></script>
 </body>
 </html>
